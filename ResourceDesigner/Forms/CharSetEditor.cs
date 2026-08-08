@@ -68,6 +68,20 @@ namespace ResourceDesigner.Forms
         ColorComponent currentBright = ColorComponent.None;
         ColorComponent currentFlash = ColorComponent.None;
 
+        public void SetDrawColor(ColorComponent color)
+        {
+            currentInk = color & ColorComponent.Ink;
+            currentPaper = color & ColorComponent.Paper;
+            currentBright = color & ColorComponent.Bright;
+            currentFlash = color & ColorComponent.Flash;
+
+            if (chars == null)
+                return;
+
+            foreach (var charEdit in chars)
+                charEdit.ActiveDrawColor = color;
+        }
+
         public CharSetEditor(string CharSetName, int CharWidth, int CharHeight, CharSetSort CharSetSort, CharSetType CharSetType)
         {
             ConfigureForm();
@@ -118,6 +132,7 @@ namespace ResourceDesigner.Forms
         private void GenerateEditors()
         {
             chars = new CharEditor[CharWidth * CharHeight];
+            var drawColor = currentInk | currentPaper | currentBright | currentFlash;
 
             if (CharSetSort == CharSetSort.UpDown)
             {
@@ -132,6 +147,7 @@ namespace ResourceDesigner.Forms
                         newChar.Left = x * CharEditor.EditorSizeBase;
                         this.Controls.Add(newChar);
                         newChar.Visible = true;
+                        newChar.ActiveDrawColor = drawColor;
                         chars[y + x * CharHeight] = newChar;
                     }
                 }
@@ -149,6 +165,7 @@ namespace ResourceDesigner.Forms
                         newChar.Left = x * CharEditor.EditorSizeBase;
                         this.Controls.Add(newChar);
                         newChar.Visible = true;
+                        newChar.ActiveDrawColor = drawColor;
                         chars[x + y * CharWidth] = newChar;
                     }
                 }

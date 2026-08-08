@@ -44,6 +44,7 @@ namespace ResourceDesigner.Forms
                 if (activeEditor != null)
                 {
                     EnableToolbar();
+                    activeEditor.SetDrawColor(GetCurrentColor());
 
                     if (activeEditor.CurrentTool == CharTool.Line)
                     {
@@ -90,7 +91,7 @@ namespace ResourceDesigner.Forms
 
         private void UpdateDragColorsImage()
         {
-            var currentColor = currentInk | currentPaper | currentBright | currentFlash;
+            var currentColor = GetCurrentColor();
             var inkColor = currentColor.ToColor(ColorComponent.Ink);
             var paperColor = currentColor.ToColor(ColorComponent.Paper);
 
@@ -110,6 +111,14 @@ namespace ResourceDesigner.Forms
                 lblDrop.Image.Dispose();
 
             lblDrop.Image = newBitmap;
+
+            if (activeEditor != null)
+                activeEditor.SetDrawColor(currentColor);
+        }
+
+        private ColorComponent GetCurrentColor()
+        {
+            return currentInk | currentPaper | currentBright | currentFlash;
         }
         private void InkMenu_Click(object sender, EventArgs e)
         {
@@ -145,7 +154,7 @@ namespace ResourceDesigner.Forms
         {
             if (e.Button == MouseButtons.Left)
             {
-                DataObject dob = new DataObject("ColorComponent", currentInk | currentPaper | currentBright | currentFlash);
+                DataObject dob = new DataObject("ColorComponent", GetCurrentColor());
                 lblDrop.DoDragDrop(dob, DragDropEffects.Copy);
             }
         }

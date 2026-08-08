@@ -29,6 +29,7 @@ namespace ResourceDesigner.Controls
         public event EventHandler Updated;
 
         ColorComponent charColor = ColorComponent.InkBlack | ColorComponent.PaperWhite;
+        ColorComponent activeDrawColor = ColorComponent.InkBlack | ColorComponent.PaperWhite;
         Color inkColor = ColorComponent.InkBlack.ToColor(ColorComponent.Ink);
         Color paperColor = ColorComponent.PaperWhite.ToColor(ColorComponent.Paper);
 
@@ -49,6 +50,11 @@ namespace ResourceDesigner.Controls
         }
         public int PixelSize { get { return pixelSize; } }
         public int EditorSize { get { return editorSize; } }
+        public ColorComponent ActiveDrawColor
+        {
+            get { return activeDrawColor; }
+            set { activeDrawColor = value; }
+        }
         public CharSetEditorScale ViewScale 
         {
             get { return currentScale; }
@@ -175,6 +181,9 @@ namespace ResourceDesigner.Controls
             if (x < 0 || x > 7 || y < 0 || y > 7)
                 return;
 
+            if (charColor != activeDrawColor)
+                CharColor = activeDrawColor;
+
 
             if (e.Button == MouseButtons.Left)
             {
@@ -199,6 +208,9 @@ namespace ResourceDesigner.Controls
 
                 if (x < 0 || x > 7 || y < 0 || y > 7)
                     return;
+
+                if ((e.Button == MouseButtons.Left || e.Button == MouseButtons.Right) && charColor != activeDrawColor)
+                    CharColor = activeDrawColor;
 
                 if (e.Button == MouseButtons.Left)
                     pixels.SetPixel(e.X / PixelSize, e.Y / PixelSize, inkColor);
