@@ -233,10 +233,12 @@ namespace ResourceDesigner
                     arrays.Add(ByteArrayToHex(data));
 
                 string arrayContent = string.Join(",   ", arrays);
+                int dataUpperBound = Math.Max(0, (dataSet.Length * 8) - 1);
+                int colorUpperBound = Math.Max(0, Set.ColorData.Length - 1);
 
 
-                return string.Format(CodeTemplates.CharSetSingleDimTemplate, name, dataSet.Length * 8, arrayContent) + (WithColors ? "\r\n" +
-                        string.Format(CodeTemplates.CharSetSingleDimTemplate, nameColors, Set.ColorData.Length, colorContent) : "");
+                return string.Format(CodeTemplates.CharSetSingleDimTemplate, name, dataUpperBound, arrayContent) + (WithColors ? "\r\n" +
+                        string.Format(CodeTemplates.CharSetSingleDimTemplate, nameColors, colorUpperBound, colorContent) : "");
             }
             else
             {
@@ -245,9 +247,11 @@ namespace ResourceDesigner
                         ByteArrayToHex(dataSet[buc])));
 
                 string arrayContent = string.Concat(arrays);
+                int rowUpperBound = Math.Max(0, dataSet.Length - 1);
+                int colorUpperBound = Math.Max(0, Set.ColorData.Length - 1);
 
-                return string.Format(CodeTemplates.CharSetMultiDimTemplate, name, dataSet.Length, 8, arrayContent) + (WithColors ? "\r\n" +
-                        string.Format(CodeTemplates.CharSetSingleDimTemplate, nameColors, Set.ColorData.Length, colorContent) : "");
+                return string.Format(CodeTemplates.CharSetMultiDimTemplate, name, rowUpperBound, 7, arrayContent) + (WithColors ? "\r\n" +
+                        string.Format(CodeTemplates.CharSetSingleDimTemplate, nameColors, colorUpperBound, colorContent) : "");
             }
         }
 

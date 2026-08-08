@@ -38,6 +38,7 @@ namespace ResourceDesigner.Forms
             discardButton = new System.Windows.Forms.ToolStripButton();
             toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             bitmapImportButton = new System.Windows.Forms.ToolStripButton();
+            basicImportButton = new System.Windows.Forms.ToolStripButton();
             randomizeButton = new System.Windows.Forms.ToolStripButton();
             toolStripSeparator6 = new System.Windows.Forms.ToolStripSeparator();
             clipboardButton = new System.Windows.Forms.ToolStripButton();
@@ -93,7 +94,7 @@ namespace ResourceDesigner.Forms
             actionToolbar.CanOverflow = false;
             actionToolbar.ClickThrough = true;
             actionToolbar.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
-            actionToolbar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { toolbarGrip, saveButton, duplicateButton, renameButton, discardButton, toolStripSeparator1, bitmapImportButton, randomizeButton, toolStripSeparator6, clipboardButton, toEditorButton, toFileButton, toolStripSeparator2, ddScale, toolStripSeparator4, inkButton, paperButton, brightButton, flashButton, lblDrop, toolStripSeparator5, mirrorHorizontalButton, mirrorVerticalButton, upButton, downButton, leftButton, rightButton, toolStripSeparator3, lineToolButton, multiToolButton, circleToolButton, clearButton });
+            actionToolbar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { toolbarGrip, saveButton, duplicateButton, renameButton, discardButton, toolStripSeparator1, bitmapImportButton, basicImportButton, randomizeButton, toolStripSeparator6, clipboardButton, toEditorButton, toFileButton, toolStripSeparator2, ddScale, toolStripSeparator4, inkButton, paperButton, brightButton, flashButton, lblDrop, toolStripSeparator5, mirrorHorizontalButton, mirrorVerticalButton, upButton, downButton, leftButton, rightButton, toolStripSeparator3, lineToolButton, multiToolButton, circleToolButton, clearButton });
             actionToolbar.LayoutStyle = System.Windows.Forms.ToolStripLayoutStyle.VerticalStackWithOverflow;
             actionToolbar.Location = new System.Drawing.Point(0, 0);
             actionToolbar.Name = "actionToolbar";
@@ -163,6 +164,15 @@ namespace ResourceDesigner.Forms
             bitmapImportButton.Name = "bitmapImportButton";
             bitmapImportButton.Size = new System.Drawing.Size(32, 20);
             bitmapImportButton.Text = "Bitmap import";
+            // 
+            // basicImportButton
+            // 
+            basicImportButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            basicImportButton.Image = (System.Drawing.Image)resources.GetObject("clipboardButton.Image");
+            basicImportButton.ImageTransparentColor = System.Drawing.Color.Magenta;
+            basicImportButton.Name = "basicImportButton";
+            basicImportButton.Size = new System.Drawing.Size(32, 20);
+            basicImportButton.Text = "BASIC array import";
             // 
             // randomizeButton
             // 
@@ -554,6 +564,7 @@ namespace ResourceDesigner.Forms
         private System.Windows.Forms.ToolStripButton discardButton;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
         private System.Windows.Forms.ToolStripButton bitmapImportButton;
+        private System.Windows.Forms.ToolStripButton basicImportButton;
         private System.Windows.Forms.ToolStripButton randomizeButton;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator6;
         private System.Windows.Forms.ToolStripButton clipboardButton;

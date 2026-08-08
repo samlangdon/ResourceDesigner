@@ -11,6 +11,7 @@ using System.Drawing;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -674,6 +675,121 @@ namespace ResourceDesigner.Forms
                     }
                 }
 
+            }
+        }
+
+        private void basicImportButton()
+        {
+            if (!TryImportBorielArrayFromClipboard())
+                MessageBox.Show("Clipboard does not contain a Boriel DIM BYTE array.");
+        }
+
+        private bool TryImportBorielArrayFromClipboard()
+        {
+            if (!Clipboard.ContainsText())
+                return false;
+
+            var clipboardText = Clipboard.GetText();
+            if (string.IsNullOrWhiteSpace(clipboardText))
+                return false;
+
+            var dimRegex = new Regex(@"DIM\s+(?<name>[A-Za-z_]\w*)\s*\(\s*(?<last>\d+)\s*\)\s+AS\s+BYTE\s*=\s*\{(?<data>.*?)\}", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            var matches = dimRegex.Matches(clipboardText);
+            if (matches.Count == 0)
+                return false;
+
+            int expectedByteCount = CharWidth * CharHeight * 8;
+            Match selectedMatch = null;
+            List<byte> selectedBytes = null;
+
+            foreach (Match match in matches)
+            {
+                var parsed = ParseBorielByteList(match.Groups["data"].Value);
+                if (parsed.Count == expectedByteCount)
+                {
+                    selectedMatch = match;
+                    selectedBytes = parsed;
+                    break;
+                }
+            }
+
+            if (selectedMatch == null)
+            {
+                MessageBox.Show($"No DIM BYTE array with {expectedByteCount} bytes found in clipboard text.");
+                return true;
+            }
+
+            ApplyByteArrayToEditors(selectedBytes);
+            Update(this, new CharSetEventArgs { CharSet = CurrentSet });
+
+            var setName = selectedMatch.Groups["name"].Value;
+            MessageBox.Show($"Imported '{setName}' from clipboard.");
+            return true;
+        }
+
+        private List<byte> ParseBorielByteList(string dataBlock)
+        {
+            var values = new List<byte>();
+            var tokenRegex = new Regex(@"BIN\s+[01]{8}|0x[0-9A-Fa-f]+|\$[0-9A-Fa-f]+|\d+", RegexOptions.IgnoreCase);
+
+            foreach (Match tokenMatch in tokenRegex.Matches(dataBlock))
+            {
+                var token = tokenMatch.Value.Trim();
+
+                try
+                {
+                    if (token.StartsWith("BIN", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var bits = token.Substring(3).Trim();
+                        values.Add(Convert.ToByte(bits, 2));
+                    }
+                    else if (token.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+                    {
+                        values.Add(Convert.ToByte(token.Substring(2), 16));
+                    }
+                    else if (token.StartsWith("$", StringComparison.OrdinalIgnoreCase))
+                    {
+                        values.Add(Convert.ToByte(token.Substring(1), 16));
+                    }
+                    else
+                    {
+                        values.Add(Convert.ToByte(token, 10));
+                    }
+                }
+                catch
+                {
+                    // Ignore malformed tokens and continue parsing the rest.
+                }
+            }
+
+            return values;
+        }
+
+        private void ApplyByteArrayToEditors(List<byte> bytes)
+        {
+            int charCount = CharWidth * CharHeight;
+
+            for (int sourceIndex = 0; sourceIndex < charCount; sourceIndex++)
+            {
+                int targetIndex;
+
+                // GuSprites DIM arrays are character blocks in column-first order (top-down, left-right).
+                if (CharSetSort == CharSetSort.UpDown)
+                {
+                    targetIndex = sourceIndex;
+                }
+                else
+                {
+                    int x = sourceIndex / CharHeight;
+                    int y = sourceIndex % CharHeight;
+                    targetIndex = y * CharWidth + x;
+                }
+
+                byte[] charData = new byte[8];
+                for (int row = 0; row < 8; row++)
+                    charData[row] = bytes[sourceIndex * 8 + row];
+
+                chars[targetIndex].Data = charData;
             }
         }
         private void renameButton()
